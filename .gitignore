@@ -1,0 +1,27 @@
+# ─── .gitignore ─────────────────────────────────────
+# Environment & secrets
+.env
+credentials.json
+token.json
+client_secret_*.json
+
+# Virtual environments
+venv312/
+myenv/
+.venv/
+env/
+
+# Runtime / generated files
+database.db
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE / tool folders
+.qodo/
+.zencoder/
+.zenflow/
+.vscode/
+*.egg-info/
+dist/
+build/

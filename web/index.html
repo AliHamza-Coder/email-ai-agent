@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Email AI Agent — Agentic Email Automation Tool</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <script type="text/javascript" src="/eel.js"></script>
+  </head>
+  <body>
+    <div class="spinner-overlay" id="spinner">
+      <div class="spinner"></div>
+      <p class="spinner-text" id="spinnerText">Processing…</p>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="app-layout">
+      <!-- ── SIDEBAR ── -->
+      <aside class="sidebar">
+        <div class="sidebar-logo">
+          <div class="logo-mark">
+            <div class="logo-icon">✉️</div>
+            <div class="logo-text">
+              <span class="logo-name">Email AI Agent</span>
+          <span class="logo-tagline">Agentic Email Automation</span>
+            </div>
+          </div>
+          <div class="status-pill">
+            <span class="status-dot"></span>
+            Agent Online
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <span class="nav-section-label">Overview</span>
+          <a
+            class="nav-item active"
+            onclick="showPage('dashboard')"
+            id="nav-dashboard"
+          >
+            <span class="nav-icon">📊</span> Dashboard
+          </a>
+
+          <span class="nav-section-label">Inbox</span>
+          <a class="nav-item" onclick="showPage('inbox')" id="nav-inbox">
+            <span class="nav-icon">📥</span> Inbox Sync
+            <span class="nav-badge" id="newBadge">0</span>
+          </a>
+
+          <span class="nav-section-label">Compose & Agent</span>
+          <a class="nav-item" onclick="showPage('compose')" id="nav-compose">
+            <span class="nav-icon">✍️</span> Quick Compose
+          </a>
+          <a class="nav-item" onclick="showPage('agent')" id="nav-agent">
+            <span class="nav-icon">🤖</span> Agent Workflow
+          </a>
+
+          <span class="nav-section-label">Settings</span>
+          <a
+            class="nav-item"
+            onclick="showPage('knowledge')"
+            id="nav-knowledge"
+          >
+            <span class="nav-icon">🧠</span> Knowledge Base
+          </a>
+          <a class="nav-item" onclick="showPage('settings')" id="nav-settings">
+            <span class="nav-icon">⚙️</span> System Status
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="agent-status-card">
+            <div class="agent-status-label">AI Model</div>
+            <div class="agent-status-val">Llama 3.3-70b Versatile</div>
+            <div class="agent-status-label" style="margin-top: 8px">
+              Provider
+            </div>
+            <div class="agent-status-val">Groq Lightning API</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ── MAIN ── -->
+      <main class="main-content">
+        <!-- ══ DASHBOARD ══ -->
+        <div class="page active" id="page-dashboard">
+          <div class="topbar">
+            <div>
+              <div class="topbar-title">Dashboard</div>
+              <div class="topbar-subtitle">
+                Welcome back — your inbox command center
+              </div>
+            </div>
+            <div class="topbar-actions">
+              <button class="btn btn-secondary" onclick="doSync()">
+                🔄 Sync Now
+              </button>
+              <button class="btn btn-primary" onclick="showPage('compose')">
+                ✍️ New Email
+              </button>
+            </div>
+          </div>
+          <div class="page" style="display: block" id="dashboard-inner">
+            <div class="stats-grid">
+              <div class="stat-card blue">
+                <div class="stat-icon">📥</div>
+                <div class="stat-value" id="stat-total">—</div>
+                <div class="stat-label">Total Synced Emails</div>
+              </div>
+              <div class="stat-card green">
+                <div class="stat-icon">✨</div>
+                <div class="stat-value" id="stat-new">—</div>
+                <div class="stat-label">Unread / New</div>
+              </div>
+              <div
+                class="stat-card orange"
+                style="--accent-local: var(--accent-orange)"
+              >
+                <div class="stat-icon">📨</div>
+                <div
+                  class="stat-value"
+                  id="stat-pending"
+                  style="color: var(--accent-orange)"
+                >
+                  —
+                </div>
+                <div class="stat-label">Pending Drafts</div>
+              </div>
+              <div class="stat-card purple">
+                <div class="stat-icon">🚀</div>
+                <div class="stat-value" id="stat-sent">—</div>
+                <div class="stat-label">Emails Sent</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">📬 Recent Emails</span>
+                <button
+                  class="btn btn-secondary"
+                  onclick="doSync()"
+                  style="padding: 6px 14px; font-size: 12px"
+                >
+                  Refresh
+                </button>
+              </div>
+              <div id="recentEmails">
+                <div class="empty-state">
+                  <div class="empty-icon">📭</div>
+                  <div class="empty-title">No emails loaded yet</div>
+                  <div class="empty-desc">
+                    Click "Sync Now" to fetch your inbox
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ INBOX ══ -->
+        <div class="page" id="page-inbox">
+          <div class="topbar">
+            <div>
+              <div class="topbar-title">Inbox Sync</div>
+              <div class="topbar-subtitle">
+                Real-time Gmail fetch powered by Google API
+              </div>
+            </div>
+            <div class="topbar-actions">
+              <button class="btn btn-primary" onclick="doSync()">
+                📡 Sync Inbox
+              </button>
+            </div>
+          </div>
+          <div style="padding: 28px">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">📥 Unread Emails</span>
+                <span
+                  id="syncStatus"
+                  style="font-size: 12px; color: var(--text-muted)"
+                  >Not synced</span
+                >
+              </div>
+              <div id="inboxTable">
+                <div class="empty-state">
+                  <div class="empty-icon">📡</div>
+                  <div class="empty-title">Ready to Connect</div>
+                  <div class="empty-desc">
+                    Hit "Sync Inbox" to pull your latest unread Gmail messages
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ COMPOSE ══ -->
+        <div class="page" id="page-compose">
+          <div class="topbar">
+            <div>
+              <div class="topbar-title">Quick AI Compose</div>
+              <div class="topbar-subtitle">
+                Let the AI draft a professional email in seconds
+              </div>
+            </div>
+          </div>
+          <div style="padding: 28px">
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <span class="card-title">✍️ Compose</span>
+                </div>
+                <div class="card-body">
+                  <div class="form-group">
+                    <label class="form-label">To</label>
+                    <input
+                      class="form-input"
+                      id="composeTo"
+                      type="email"
+                      placeholder="recipient@example.com"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Subject</label>
+                    <input
+                      class="form-input"
+                      id="composeSubject"
+                      type="text"
+                      placeholder="Email subject…"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Prompt / Context</label>
+                    <textarea
+                      class="form-textarea"
+                      id="composePrompt"
+                      placeholder="What should this email be about? The AI will write the body…"
+                    ></textarea>
+                  </div>
+                  <div style="display: flex; gap: 10px">
+                    <button
+                      class="btn btn-secondary"
+                      onclick="draftEmail()"
+                      id="draftBtn"
+                    >
+                      ✨ Generate Draft
+                    </button>
+                    <button
+                      class="btn btn-primary"
+                      id="sendBtn"
+                      onclick="sendEmail()"
+                      disabled
+                    >
+                      🚀 Send Email
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <span class="card-title">📄 AI Draft Preview</span>
+                </div>
+                <div class="card-body">
+                  <div id="draftResult">
+                    <div class="empty-state" style="padding: 40px 10px">
+                      <div class="empty-icon">🤖</div>
+                      <div class="empty-title">Awaiting Draft</div>
+                      <div class="empty-desc">
+                        Fill in the form and click "Generate Draft"
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ AGENT WORKFLOW ══ -->
+        <div class="page" id="page-agent">
+          <div class="topbar">
+            <div>
+              <div class="topbar-title">AI Agent Workflow</div>
+              <div class="topbar-subtitle">
+                Full CrewAI pipeline: Search → Draft → Review
+              </div>
+            </div>
+            <div class="topbar-actions">
+              <button
+                class="btn btn-primary"
+                id="runAgentBtn"
+                onclick="runAgent()"
+              >
+                ▶ Run Agent
+              </button>
+            </div>
+          </div>
+          <div style="padding: 28px" class="grid-2">
+            <div>
+              <div class="card mb-4">
+                <div class="card-header">
+                  <span class="card-title">⚡ Pipeline Steps</span>
+                </div>
+                <div class="card-body">
+                  <div class="workflow-steps">
+                    <div class="workflow-step" id="step1">
+                      <div class="step-number" id="sn1">1</div>
+                      <div class="step-text">
+                        <div class="step-title">Search Gmail Inbox</div>
+                        <div class="step-desc">
+                          Agent uses Gmail tool to find unread emails
+                        </div>
+                      </div>
+                    </div>
+                    <div class="workflow-step" id="step2">
+                      <div class="step-number" id="sn2">2</div>
+                      <div class="step-text">
+                        <div class="step-title">Analyze & Summarize</div>
+                        <div class="step-desc">
+                          LLM reads emails, extracts intent and key info
+                        </div>
+                      </div>
+                    </div>
+                    <div class="workflow-step" id="step3">
+                      <div class="step-number" id="sn3">3</div>
+                      <div class="step-text">
+                        <div class="step-title">Draft Responses</div>
+                        <div class="step-desc">
+                          Uses knowledge base to write professional replies
+                        </div>
+                      </div>
+                    </div>
+                    <div class="workflow-step" id="step4">
+                      <div class="step-number" id="sn4">4</div>
+                      <div class="step-text">
+                        <div class="step-title">Final Review</div>
+                        <div class="step-desc">
+                          Agent proofreads and polishes all drafts
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="card">
+                <div class="card-header">
+                  <span class="card-title">🖥️ Agent Output</span>
+                </div>
+                <div class="card-body">
+                  <div class="log-terminal" id="agentLog">
+                    <span class="log-muted" style="color: var(--text-muted)"
+                      >Agent output will appear here when you run the
+                      workflow…</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ KNOWLEDGE BASE ══ -->
+        <div class="page" id="page-knowledge">
+          <div class="topbar">
+            <div>
+              <div class="topbar-title">Knowledge Base</div>
+              <div class="topbar-subtitle">
+                Company info the AI uses to draft professional responses
+              </div>
+            </div>
+            <div class="topbar-actions">
+              <button class="btn btn-success" onclick="saveKnowledge()">
+                💾 Save Knowledge
+              </button>
+              <button class="btn btn-danger" onclick="clearKnowledge()">
+                🗑 Clear
+              </button>
+            </div>
+          </div>
+          <div style="padding: 28px">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">🧠 Company Knowledge Editor</span>
+                <span style="font-size: 12px; color: var(--text-muted)"
+                  >Used as RAG context for AI drafts</span
+                >
+              </div>
+              <div class="card-body">
+                <textarea
+                  class="kb-editor"
+                  id="kbEditor"
+                  placeholder="Enter your company info here…&#10;&#10;Example:&#10;Company: YourCompany Inc.&#10;Services: AI Consulting, Automation&#10;Tone: Professional, helpful&#10;Contact: hello@yourcompany.com"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ SETTINGS / STATUS ══ -->
+        <div class="page" id="page-settings">
+          <div class="topbar">
+            <div>
+              <div class="topbar-title">System Status</div>
+              <div class="topbar-subtitle">
+                Environment health and configuration overview
+              </div>
+            </div>
+            <div class="topbar-actions">
+              <button class="btn btn-secondary" onclick="loadStatus()">
+                🔄 Refresh
+              </button>
+            </div>
+          </div>
+          <div style="padding: 28px">
+            <div class="stats-grid" id="statusGrid">
+              <div class="stat-card blue">
+                <div class="stat-icon">🔑</div>
+                <div class="stat-value" id="statusGroq" style="font-size: 16px">
+                  Checking…
+                </div>
+                <div class="stat-label">Groq API Key</div>
+              </div>
+              <div class="stat-card green">
+                <div class="stat-icon">📧</div>
+                <div
+                  class="stat-value"
+                  id="statusGmail"
+                  style="font-size: 16px"
+                >
+                  Checking…
+                </div>
+                <div class="stat-label">Gmail Auth</div>
+              </div>
+              <div class="stat-card purple">
+                <div class="stat-icon">🗄️</div>
+                <div class="stat-value" id="statusDb" style="font-size: 16px">
+                  Checking…
+                </div>
+                <div class="stat-label">Database</div>
+              </div>
+              <div class="stat-card cyan">
+                <div class="stat-icon">🐍</div>
+                <div
+                  class="stat-value"
+                  id="statusPython"
+                  style="font-size: 14px; font-weight: 700"
+                >
+                  —
+                </div>
+                <div class="stat-label">Python Version</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="js/app.js"></script>
+  </body>
+</html>

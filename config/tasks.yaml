@@ -1,0 +1,28 @@
+read_and_summarize:
+  description: >
+    Scan the user's Gmail inbox for unread messages. 
+    Retrieve the sender's email, subject, and body for each unread email.
+    Summarize the key points of each email to understand the user's intent.
+  expected_output: >
+    A list of unread emails with their summaries, sender details, and unique IDs.
+  agent: customer_relations_agent
+
+draft_response:
+  description: >
+    Based on the summary of the unread email and the information provided in 
+    the company_info.txt knowledge base, draft a professional and helpful 
+    reply. Ensure the tone is consistent with our brand voice.
+    If the inquiry is outside of our knowledge base, politely acknowledge 
+    it and state that a human representative will follow up.
+  expected_output: >
+    A drafted email response for each unread email, ready for review.
+  agent: customer_relations_agent
+
+final_review:
+  description: >
+    Review the drafted email responses. Ensure there are no grammatical errors, 
+    the tone is perfect, and all provided information is accurate.
+    Prepare the final version of the email for human approval before sending.
+  expected_output: >
+    The final polished draft of the email response.
+  agent: customer_relations_agent
